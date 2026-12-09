@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CHIP Face Engine</title>
+<meta name="claude:search" content="Build report for an audio-driven talking-face engine for a voice assistant. Laid out like a first-article inspection report: each requirement shown with its limit and measured value as tolerance bars, followed by the architecture, viseme accuracy table, demo video, open risks and next steps. Also known as a lip-sync engine status report or avatar renderer spec sheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Archivo:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a technical status report for the builder and the shop owner
+   IDEA a machinist's first-article inspection report: characteristic, limit, measured, accept
+   PICTURE tolerance chart: one row per requirement, limit as the full bar, measured value as a solid mark
+   COLOUR white, black, signal red for limits/open items, one grey; night #0e0e0e
+   TYPE Archivo wide 800 for headings and numerals + Archivo text
+   LAYOUT strict left edge, thick top rule, numbers hanging in a left column; phone stacks title, chart, text */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#5d5d5d,#a8a8a8);--rule:light-dark(#d9d9d9,#2c2c2c);--panel:light-dark(#f3f3f3,#181818);--red:light-dark(#e4002b,#ff3b55);--ok:light-dark(#111,#f2f2f2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{border-top:10px solid var(--ink);padding-bottom:20px}
+h1,h2,.num{font-family:Archivo,system-ui,sans-serif;font-stretch:112%;font-weight:800;letter-spacing:-.02em}
+h1{font-size:clamp(32px,4.4vw,50px);line-height:1.05;margin:0 0 14px;text-wrap:balance;max-width:22ch}
+h2{font-size:clamp(22px,2.4vw,28px);line-height:1.1;margin:0 0 14px;text-wrap:balance}
+p{margin:0 0 12px;max-width:68ch}
+.lede{font-size:17px;max-width:70ch}
+.flag{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:16px;font-size:14px;color:var(--mute)}
+.flag b{color:var(--red);font-weight:600}
+nav.scroll{display:flex;gap:6px;white-space:nowrap;border-block:1px solid var(--rule);padding:8px max(5vw,16px);background:var(--bg)}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;padding:10px 12px;border-radius:4px}
+nav a:hover,nav a:focus-visible{background:var(--panel);outline:2px solid transparent}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:2}}
+.scroll{overflow-x:auto}
+/* tolerance chart */
+.tol{display:grid;gap:2px;margin-top:6px}
+.row{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 7.5em;gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--rule)}
+.row .lab{font-size:15px;line-height:1.3}
+.row .lab small{display:block;color:var(--mute);font-size:13px}
+.track{position:relative;height:22px;background:var(--panel);border-right:3px solid var(--red)}
+.meas{position:absolute;inset:0 auto 0 0;background:var(--ok);min-width:3px}
+.val{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.val .num{font-size:22px;display:block;line-height:1.1}
+.val small{color:var(--mute);font-size:13px}
+.key{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:13px;color:var(--mute);margin-top:12px}
+.key i{display:inline-block;width:14px;height:12px;vertical-align:-1px;margin-right:6px;background:var(--ok)}
+.key i.l{background:none;border-right:3px solid var(--red);width:8px}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}.row .track{grid-column:1/-1;grid-row:2}}
+/* sections */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+.pipe{list-style:none;margin:0;padding:0;counter-reset:s}
+.pipe li{position:relative;padding:10px 0 10px 4.2em;border-top:1px solid var(--rule)}
+.pipe li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:6px;font-family:Archivo;font-stretch:112%;font-weight:800;font-size:28px;line-height:1}
+.pipe b{display:block}
+.pipe span{color:var(--mute);font-size:15px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{font-weight:600;border-bottom:2px solid var(--ink)}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.best td{font-weight:600}
+.note{font-size:14px;color:var(--mute);margin-top:10px}
+video,img{max-width:100%;display:block;background:#000}
+figure{margin:0}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+.open li{margin:0 0 10px}
+.open b{color:var(--red);font-weight:600}
+ol.steps{padding-left:1.4em}ol.steps li{margin:0 0 10px;padding-left:4px}
+code{font-size:14px;background:var(--panel);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+a{color:var(--ink)}
+.src{font-size:14px;columns:2 22em;column-gap:40px}
+.src li{margin:0 0 6px;break-inside:avoid}
+footer{border-top:1px solid var(--rule);color:var(--mute);font-size:14px}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>The CHIP face engine passes every timing check on CPU. The photoreal face is not built yet.</h1>
+  <p class="lede">WO-139 build report, 9 December 2026. The gesture brain is built and tested: lip sync from Piper's speech, a living idle, honest Listening/Thinking/Speaking faces, barge-in, content-checked frames and a still-portrait fallback, all streaming over WebRTC. It has run only on a dev container with a cartoon stand-in renderer. LivePortrait, the photoreal path for the L40S, is written but has never been run.</p>
+  <div class="flag"><span><b>Not on the L40S:</b> every figure below is from a CPU dev container</span><span><b>Not pushed:</b> cncinsight/chip-face is still empty; the code exists as commit 06045db</span><span>21 of 21 tests pass</span></div>
+</div></header>
+
+<nav class="scroll" aria-label="Sections">
+  <a href="#checks">Inspection</a><a href="#how">How it works</a><a href="#lips">Lip-sync accuracy</a><a href="#demo">Demo</a><a href="#open">Open items</a><a href="#next">Next steps</a><a href="#licences">Licences</a><a href="#sources">Sources</a>
+</nav>
+
+<section class="band" id="checks"><div class="wrap">
+  <h2>Inspection against the build prompt</h2>
+  <p>Each bar runs up to the requirement's limit (red edge). The black mark is the measured value; shorter is better.</p>
+  <div class="tol" id="tol"></div>
+  <div class="key"><span><i></i>measured</span><span><i class="l"></i>limit from the build prompt</span><span>Interrupt timings are rounded to whole 40 ms frames</span></div>
+  <div class="scroll" style="margin-top:22px">
+  <table class="stack">
+    <thead><tr><th>Characteristic</th><th>Limit</th><th>Measured</th><th>Method</th></tr></thead>
+    <tbody id="extra"></tbody>
+  </table></div>
+</div></section>
+
+<section class="band" id="how" style="background:var(--panel)"><div class="wrap two">
+  <div>
+    <h2>The brain and the renderer are separate, so the face can be controlled and tested</h2>
+    <p>End-to-end talking-head models choose their own head motion and expression. You can't tell them "you're Thinking now" or "close the mouth within 150 ms." Here an explicit gesture brain decides every movement 25 times a second. A replaceable renderer only draws it on one fixed portrait, so identity can't drift.</p>
+    <p>The face follows the session service's state and never leads it. The mouth only moves for audio that is actually playing. If the state is Speaking but no audio is playing, the mouth stays shut.</p>
+    <p class="note">Nothing changes in the app, the "chip" channel protocol, the grant flow or the endpoint. The session service calls five hooks in <code>bridge.py</code>.</p>
+  </div>
+  <ol class="pipe">
+    <li><b>Mouth-shape source, best available first</b><span>Piper's sample-exact phoneme timing, then the trained neural net, then a hand-built sound classifier</span></li>
+    <li><b>Coarticulation</b><span>The dominance blending model from speech research (Cohen &amp; Massaro). p/b/m and f/v always reach their shape. Lip rounding starts up to 200 ms early.</span></li>
+    <li><b>Articulator springs</b><span>Exact critically damped motion: 90 ms for speech, 60 ms on interrupt</span></li>
+    <li><b>Behaviour layers</b><span>State faces, nods while listening, small affect only when the service signals a tone, blinks, eye movements, breathing, head drift that never repeats</span></li>
+    <li><b>Renderer</b><span>LivePortrait on the L40S (unverified); a cartoon stand-in for tests; a still portrait for Off, Unavailable and failures</span></li>
+    <li><b>Proof and stream</b><span>Every 5th frame is checked for picture content; lip sync is measured from rendered pixels; WebRTC video and audio run on one clock</span></li>
+  </ol>
+</div></section>
+
+<section class="band" id="lips"><div class="wrap two">
+  <div>
+    <h2>The trained net picks the right mouth shape twice as often as the hand-built classifier</h2>
+    <p>Both were scored against speech where the exact phoneme timing is known: espeak-ng output, 8 sentences the net never saw, about 2,200 frames. The net catches every p/b/m closure. It closes the lips by mistake about as often as natural anticipation does in the reference (11%).</p>
+    <p><b>Caveat:</b> the net was trained and tested on espeak voices. These numbers prove the method, not how it does on Joe. Retraining on Joe with Piper's own timing labels takes minutes on a CPU.</p>
+  </div>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Source</th><th class="n">Right shape (15 classes)</th><th class="n">p/b/m caught</th><th class="n">False closures</th><th class="n">Jaw match (r)</th></tr></thead>
+    <tbody>
+      <tr class="best"><td>Trained neural net</td><td class="n">81%</td><td class="n">30/30</td><td class="n">12%</td><td class="n">0.89</td></tr>
+      <tr><td>Hand-built classifier</td><td class="n">40%</td><td class="n">24/30</td><td class="n">40%</td><td class="n">0.57</td></tr>
+      <tr><td>Piper timing (when enabled)</td><td class="n">exact</td><td class="n">exact</td><td class="n">—</td><td class="n">—</td></tr>
+    </tbody>
+  </table>
+  <p class="note">The net is about 20k parameters, written in pure numpy, and takes under 0.2 ms per 10 ms of audio on a CPU.</p></div>
+</div></section>
+
+<section class="band" id="demo" style="background:var(--panel)"><div class="wrap two">
+  <figure>
+    <video src="demo.mp4" controls playsinline preload="metadata" poster="states.png"></video>
+    <figcaption>26 s scripted session, 1280×720 with audio: Ready → Listening (nods) → Thinking → warm answer → second answer interrupted → Listening → Ready.</figcaption>
+  </figure>
+  <div>
+    <h2>The demo shows timing and behaviour, not the final look</h2>
+    <p>The cartoon face is the CPU stand-in renderer. It exists so the whole pipeline can be measured without a GPU. The photoreal CHIP will come from LivePortrait driving the chip_machinist portrait with the same parameters.</p>
+    <figure style="margin-top:14px"><img src="states.png" alt="Five frames of the stand-in face: listening, thinking, speaking with mouth open, speaking near a closure, and listening after an interrupt." loading="lazy"><figcaption>Listening · Thinking · Speaking · Speaking · Listening right after an interrupt</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="band" id="open"><div class="wrap two">
+  <div>
+    <h2>Four things are unproven until the code runs on the box</h2>
+    <ul class="open">
+      <li><b>Photoreal renderer never run.</b> Each LivePortrait call is marked <code># LP-API</code> to check against a pinned commit. Its speed alongside vLLM is unknown.</li>
+      <li><b>Lip accuracy on Joe unknown.</b> Joe couldn't be downloaded (huggingface.co was blocked), so all test speech came from espeak-ng.</li>
+      <li><b>Keyframe requests</b> were triggered directly in the test, not by real PLI/FIR packets. aiortc's own code handles the real ones.</li>
+      <li><b>Slow audio</b> inserts silence rather than pausing playback. It is counted in diagnostics.</li>
+    </ul>
+  </div>
+  <div id="next">
+    <h2>Finish in this order</h2>
+    <ol class="steps">
+      <li>Check the Piper version. If it is 1.3 or newer, load Joe with <code>include_alignments=True</code> and pass the alignments to <code>on_tts_chunk</code>.</li>
+      <li>Retrain the neural net on 2–5k Joe sentences labelled by those alignments, then re-score with <code>bench/eval_visemes.py</code>.</li>
+      <li>Pin LivePortrait, check the <code># LP-API</code> calls, crop the portrait once, and calibrate the motion basis.</li>
+      <li>Swap in the real renderer and rerun <code>bench/run_acceptance.py</code> and <code>tests/test_rtc.py</code> on the L40S.</li>
+      <li>Run the in-app acceptance at phone width, signed in. Those are the numbers that count.</li>
+    </ol>
+  </div>
+</div></section>
+
+<section class="band" id="licences" style="background:var(--panel)"><div class="wrap">
+  <h2>Two licence questions need Matt's call</h2>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Component</th><th>Licence</th><th>Decision</th></tr></thead>
+    <tbody id="lic"></tbody>
+  </table></div>
+</div></section>
+
+<section class="band" id="sources"><div class="wrap">
+  <h2>Sources</h2>
+  <ul class="src" id="src"></ul>
+</div></section>
+
+<footer class="band"><div class="wrap">Code: <code>/home/user/chip_face</code>, commit 06045db (21 tests). Full design: <code>docs/DESIGN.md</code>. Raw numbers: <code>out/report.json</code>.</div></footer>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const checks=[
+  ['First picture over WebRTC','loopback, signalling and connection setup included',122,1000,'ms'],
+  ['Interrupt → mouth closed','worst of 20 random stop points',40,150,'ms'],
+  ['Interrupt → listening face','worst of 20 random stop points',40,150,'ms'],
+  ['Lip-sync offset','from rendered mouth pixels; video slightly ahead',21,80,'ms'],
+  ['Frame render time, p95','CPU stand-in renderer, 1280×720',15,40,'ms'],
+];
+document.getElementById('tol').innerHTML=checks.map(([l,s,m,lim,u])=>`<div class="row"><div class="lab">${esc(l)}<small>${esc(s)}</small></div><div class="track" role="img" aria-label="${esc(l)}: ${m} of ${lim} ${u}"><div class="meas" style="width:${Math.min(100,m/lim*100)}%"></div></div><div class="val"><span class="num">${m} ${u}</span><small>limit ${lim} ${u}</small></div></div>`).join('');
+const extra=[
+  ['Late joiner sees a picture','within one frame of media','47–82 ms after connect, not black, VP8 and H.264','tests/test_rtc.py'],
+  ['Black frames while live','0','0 of 130 sampled','scripted 26 s session'],
+  ['Speech end → mouth closed','~300 ms, no snap','closed within 400 ms, largest step 0.03 per frame','engine test'],
+  ['Blinks','every 2–6 s, varied','18 in 60 s; 2.2–4.9 s apart, plus doubles','idle_60s'],
+  ['Idle never loops','no visible repeat','no repeat found at any 8–120 s lag','autocorrelation test'],
+  ['Identity at 0, 60, 300 s','no drift','skin colour within ±3 levels, head centred','out/identity_*.png'],
+  ['Memory across sessions','no growth','141.1 → 141.5 MB over five more sessions','back-to-back runs'],
+  ['Decoded frame rate','25 fps sustained','25.0–25.5 fps','tests/test_rtc.py'],
+];
+document.getElementById('extra').innerHTML=extra.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+const lic=[
+  ['Piper TTS','The maintained line (piper1-gpl) is GPL-3.0. The original MIT repo was archived in Oct 2025. Its espeak-ng phonemizer is GPL either way.','Confirm which Piper runs. The face only consumes its audio and timing across the service boundary.'],
+  ['LivePortrait','Code and weights are MIT. Its default face detector (InsightFace) is non-commercial.','Drop the detector: crop the one fixed CHIP portrait once.'],
+  ['Ditto','Apache-2.0 code; bundled weights not checked','Optional later as a learned speaking-style layer'],
+  ['MuseTalk','Code is MIT; weight licence unclear','Rejected: only re-renders the mouth'],
+  ['Wav2Lip','Non-commercial','Excluded'],
+  ['aiortc, numpy, scipy, Pillow','BSD / MIT-style','Used'],
+];
+document.getElementById('lic').innerHTML=lic.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+const src=[
+  ['LivePortrait model card','https://huggingface.co/KwaiVGI/LivePortrait/raw/main/README.md'],
+  ['LivePortrait licence notes (Replicate)','https://replicate.com/fofr/live-portrait/readme'],
+  ['Ditto repository','https://github.com/antgroup/ditto-talkinghead'],
+  ['Ditto paper','https://arxiv.org/html/2411.19509v3'],
+  ['MuseTalk repository','https://github.com/TMElyralab/MuseTalk'],
+  ['MuseTalk model card','https://huggingface.co/TMElyralab/MuseTalk/blob/main/README.md'],
+  ['MuseTalk paper','https://arxiv.org/abs/2410.10122v2'],
+  ['wav2vec2 phoneme model','https://huggingface.co/facebook/wav2vec2-lv-60-espeak-cv-ft'],
+  ['piper1-gpl releases','https://github.com/OHF-Voice/piper1-gpl/releases'],
+  ['Piper licence review','https://www.promptquorum.com/power-local-llm/piper-tts-review'],
+  ['LivePortrait-AudioDriven','https://github.com/Hekenye/LivePortrait-AudioDriven'],
+  ['LivePortrait + JoyVASA provider notes','https://pkg.go.dev/github.com/plexusone/omniavatar-core/providers/liveportrait-joyvasa'],
+  ['awesome-talking-head-generation','https://github.com/harlanhong/awesome-talking-head-generation'],
+  ['Awesome-Talking-Head-Synthesis','https://github.com/Kedreamix/Awesome-Talking-Head-Synthesis'],
+];
+document.getElementById('src').innerHTML=src.map(([t,u])=>`<li><a href="${esc(u)}">${esc(t)}</a></li>`).join('')+'<li>Cohen &amp; Massaro (1993), <i>Modeling coarticulation in synthetic visual speech</i></li><li>Kendon (1967), <i>Some functions of gaze-direction in social interaction</i></li>';
+}
+</script>
+</body>
+</html>
