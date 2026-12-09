@@ -1,0 +1,120 @@
+{
+  "first_frame_after_engine_create_ms": 35.6,
+  "scripted_session": {
+    "bargein_close_ms": 0,
+    "answer_end_to_mouth_closed_ms": 30,
+    "render_ms_p50": 10.3,
+    "render_ms_p95": 15.0,
+    "render_ms_max": 23.6,
+    "diagnostics": {
+      "session": "edf8283b125b",
+      "state": "Ready",
+      "health": "ok",
+      "health_reason": "",
+      "frames_rendered": 650,
+      "frames_sampled": 130,
+      "frames_content_ok": 130,
+      "black_frames": 0,
+      "black_while_live": 0,
+      "black_intervals": [],
+      "last_mean_luma": 71.0,
+      "last_nondark_ratio": 1.0,
+      "render_ms_p50": 9.77,
+      "render_ms_p95": 14.32,
+      "lip_sync_offset_ms": -20.762605991001465,
+      "audio_underrun_ms": 0.0,
+      "lookahead_starved_frames": 0,
+      "audio_without_speaking_state": 0,
+      "keyframes_requested": 0,
+      "rss_mb": 145.0
+    }
+  },
+  "barge_in": {
+    "stop_to_mouth_closed_ms_max": 40,
+    "stop_to_mouth_closed_ms_median": 40.0,
+    "stop_to_listening_face_ms_max": 40,
+    "trials": 20,
+    "note": "frame-quantized (40 ms): first frame at which the condition holds"
+  },
+  "idle_60s": {
+    "blinks_in_60s": 18,
+    "blink_intervals_s": [
+      3.2,
+      2.16,
+      4.92,
+      3.64,
+      0.32,
+      3.96,
+      3.0,
+      0.32,
+      2.76,
+      4.28,
+      3.8,
+      3.44,
+      3.96,
+      4.28,
+      4.4,
+      4.4,
+      2.56
+    ],
+    "head_yaw_std_rad": 0.0138,
+    "gaze_shifts_gt_4deg": 2
+  },
+  "identity": {
+    "0s": {
+      "cheek_rgb": [
+        193.0,
+        147.4,
+        116.1
+      ],
+      "head_yaw": -0.0044,
+      "head_tx": 0.0003
+    },
+    "60s": {
+      "cheek_rgb": [
+        190.3,
+        145.5,
+        114.1
+      ],
+      "head_yaw": -0.0287,
+      "head_tx": 0.0069
+    },
+    "300s": {
+      "cheek_rgb": [
+        192.2,
+        146.2,
+        114.8
+      ],
+      "head_yaw": 0.0233,
+      "head_tx": 0.0006
+    }
+  },
+  "memory": {
+    "rss_before_mb": 137.1,
+    "rss_after_1_mb": 147.6,
+    "rss_after_2_mb": 150.9,
+    "growth_session2_mb": 3.3
+  },
+  "visemes_knowledge_based": {
+    "frames_scored": 2217,
+    "viseme15_top1": 0.4,
+    "articulatory_group_top1(6 classes)": 0.537,
+    "bilabial_closure_recall": "24/30",
+    "false_closure_rate(non-bilabial speech)": 0.395,
+    "r(jaw_open) vs oracle": 0.569,
+    "r(lip_close) vs oracle": 0.136,
+    "r(lip_round) vs oracle": 0.528,
+    "r(lip_spread) vs oracle": 0.744
+  },
+  "visemes_learned": {
+    "frames_scored": 2228,
+    "viseme15_top1": 0.81,
+    "articulatory_group_top1(6 classes)": 0.835,
+    "bilabial_closure_recall": "30/30",
+    "false_closure_rate(non-bilabial speech)": 0.118,
+    "r(jaw_open) vs oracle": 0.885,
+    "r(lip_close) vs oracle": 0.8,
+    "r(lip_round) vs oracle": 0.832,
+    "r(lip_spread) vs oracle": 0.934
+  }
+}
